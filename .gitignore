@@ -1,0 +1,4 @@
+# The actual WordPress install -- disposable, rebuildable via
+# bin/setup-sandbox.sh, same reasoning as honestlywtf's httpdocs/ not
+# being version controlled.
+/httpdocs/
