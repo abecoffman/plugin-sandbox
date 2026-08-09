@@ -38,4 +38,17 @@ DB_HOST=$(wp_config_get DB_HOST)
 
 mysql -u "$DB_USER" -p"$DB_PASS" -h "$DB_HOST" "$DB_NAME" < "$BASELINE_SQL"
 
+# Belt-and-suspenders: explicitly clear any plugin-state table that
+# might not exist in db-baseline.sql yet (created after the baseline
+# was last captured, e.g. by a schema migration that ran during normal
+# use of the sandbox before this reset). Restoring the baseline dump
+# only touches tables *in* the dump -- a newer table just sits there
+# untouched, silently carrying real state across "clean" resets. Caught
+# this exact way once already: wp_alm_domains (affiliate-link-manager's
+# domain-check cache) kept a row from manual testing alive across
+# resets, making a fixture link look "already checked" when it wasn't.
+# IF EXISTS makes this a no-op for a baseline that already has the
+# table, or for a sandbox that doesn't have this plugin's tables at all.
+mysql -u "$DB_USER" -p"$DB_PASS" -h "$DB_HOST" "$DB_NAME" -e "TRUNCATE TABLE wp_alm_domains;" 2>/dev/null || true
+
 echo "wp_plugin_sandbox restored to clean baseline."
